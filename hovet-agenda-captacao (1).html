@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Captação · Hovet</title>
+
+  <!-- ============================================================
+       FONTE — troque pelo Google Fonts de sua preferência
+       Exemplo alternativo: https://fonts.google.com/specimen/Nunito
+  ============================================================ -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VARIÁVEIS DE IDENTIDADE — edite aqui para mudar as cores
+    ============================================================ */
+    :root {
+      --verde-claro:    #7DC141;   /* verde amarelado (topo do gradiente da logo) */
+      --verde-medio:    #3DAA4E;   /* verde intermediário */
+      --verde-escuro:   #1E7A35;   /* verde profundo (base do gradiente da logo) */
+      --branco:         #FFFFFF;
+      --cinza-fundo:    #F4FAF0;   /* fundo geral da página */
+      --cinza-cartao:   #FFFFFF;   /* fundo dos cartões */
+      --cinza-borda:    #D4EBC6;   /* bordas suaves */
+      --cinza-texto:    #3D3D3D;   /* texto principal */
+      --cinza-mudo:     #7A9070;   /* texto secundário/mudo */
+      --fonte:          'Nunito', sans-serif;
+    }
+
+    /* ============================================================
+       RESET E BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--fonte);
+      background: var(--cinza-fundo);
+      color: var(--cinza-texto);
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* ============================================================
+       CABEÇALHO
+       — edite o texto dentro do <header> no HTML abaixo
+    ============================================================ */
+    header {
+      background: linear-gradient(135deg, var(--verde-claro) 0%, var(--verde-escuro) 100%);
+      padding: 2rem 2rem 1.5rem;
+      color: var(--branco);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-circulo {
+      width: 54px;
+      height: 54px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 26px;
+      /* Substitua o emoji pela logo real se quiser:
+         <img src="logo-hovet.png" style="width:38px" />  */
+    }
+
+    .cabecalho-texto h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .cabecalho-texto p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       CONTAINER PRINCIPAL
+    ============================================================ */
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 0;
+    }
+
+    /* ============================================================
+       CARD "PRÓXIMA SESSÃO"
+    ============================================================ */
+    .proxima-sessao {
+      background: var(--verde-escuro);
+      color: var(--branco);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .proxima-sessao .rotulo {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .proxima-sessao .data-destaque {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .proxima-sessao .dia-semana {
+      font-size: 0.8rem;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .contagem {
+      text-align: right;
+    }
+    .contagem .numero {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--verde-claro);
+    }
+    .contagem .legenda {
+      font-size: 0.75rem;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       BARRA DE PROGRESSO
+    ============================================================ */
+    .progresso-wrap {
+      margin-bottom: 1.25rem;
+    }
+    .progresso-topo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--cinza-mudo);
+      margin-bottom: 6px;
+    }
+    .barra-fundo {
+      background: var(--cinza-borda);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .barra-preenchimento {
+      height: 100%;
+      background: linear-gradient(90deg, var(--verde-claro), var(--verde-escuro));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* ============================================================
+       GRID DE MESES
+    ============================================================ */
+    .grid-meses {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ============================================================
+       CARTÃO DE MÊS
+       — classes de estado: .ativo, .realizado, .cancelado
+    ============================================================ */
+    .cartao-mes {
+      background: var(--cinza-cartao);
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .cartao-mes:hover {
+      border-color: var(--verde-medio);
+    }
+    .cartao-mes.ativo {
+      border-color: var(--verde-medio);
+      box-shadow: 0 0 0 3px rgba(61,170,78,0.15);
+    }
+    .cartao-mes.realizado {
+      opacity: 0.55;
+    }
+    .cartao-mes .mes-nome {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cinza-mudo);
+      margin-bottom: 4px;
+    }
+    .cartao-mes .mes-dia {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--cinza-texto);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .cartao-mes .mes-semana {
+      font-size: 0.72rem;
+      color: var(--cinza-mudo);
+      margin-bottom: 10px;
+    }
+
+    /* Badges de status */
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .badge-proxima   { background: #E8F7EC; color: #1E7A35; }
+    .badge-agendada  { background: #F0F0F0; color: #666; border: 1px solid #ddd; }
+    .badge-realizada { background: #E8F7EC; color: #1E7A35; }
+    .badge-cancelada { background: #FDECEA; color: #B00020; }
+
+    /* ============================================================
+       PAINEL DE DETALHES
+    ============================================================ */
+    .painel-detalhe {
+      background: var(--cinza-cartao);
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .detalhe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--cinza-borda);
+      margin-bottom: 1.25rem;
+    }
+    .detalhe-header .mes-nome {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cinza-mudo);
+      margin-bottom: 4px;
+    }
+    .detalhe-header .data-full {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+    .detalhe-header .dia-semana {
+      font-size: 0.82rem;
+      color: var(--cinza-mudo);
+      margin-top: 2px;
+    }
+
+    /* Grupos de campo */
+    .campo {
+      margin-bottom: 1rem;
+    }
+    .campo label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cinza-mudo);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .campo input[type="text"],
+    .campo textarea {
+      width: 100%;
+      font-family: var(--fonte);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 10px;
+      background: var(--cinza-fundo);
+      color: var(--cinza-texto);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .campo input[type="text"]:focus,
+    .campo textarea:focus {
+      border-color: var(--verde-medio);
+    }
+    .campo textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Botões de status */
+    .botoes-status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .btn-status {
+      font-family: var(--fonte);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 99px;
+      border: 1.5px solid var(--cinza-borda);
+      background: var(--cinza-fundo);
+      color: var(--cinza-mudo);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-status:hover { border-color: var(--verde-medio); }
+    .btn-status.ativo-agendada  { background: #F0F0F0; color: #444; border-color: #aaa; }
+    .btn-status.ativo-realizada { background: #E8F7EC; color: #1E7A35; border-color: #3DAA4E; }
+    .btn-status.ativo-cancelada { background: #FDECEA; color: #B00020; border-color: #E57373; }
+
+    /* Botão salvar */
+    .btn-salvar {
+      font-family: var(--fonte);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--verde-claro), var(--verde-escuro));
+      color: var(--branco);
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-salvar:hover { opacity: 0.88; }
+    .msg-salvo {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 0.8rem;
+      color: var(--verde-medio);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .msg-salvo.visivel { opacity: 1; }
+
+    /* ============================================================
+       RESPONSIVO — tela pequena (celular)
+    ============================================================ */
+    @media (max-width: 520px) {
+      .grid-meses { grid-template-columns: repeat(2, 1fr); }
+      .proxima-sessao { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .contagem { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       CABEÇALHO — edite nome e subtítulo aqui
+  ============================================================ -->
+  <header>
+    <div class="logo-circulo">🐾</div>
+    <div class="cabecalho-texto">
+      <h1>Hospital Veterinário Santa Catarina</h1>
+      <p>Agenda de Captação · Abril – Setembro 2026</p>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Próxima sessão -->
+    <div class="proxima-sessao">
+      <div>
+        <p class="rotulo">próxima sessão</p>
+        <p class="data-destaque" id="proximaData">—</p>
+        <p class="dia-semana" id="proximaDiaSemana">—</p>
+      </div>
+      <div class="contagem">
+        <div class="numero" id="diasRestantes">—</div>
+        <div class="legenda">dias restantes</div>
+      </div>
+    </div>
+
+    <!-- Barra de progresso -->
+    <div class="progresso-wrap">
+      <div class="progresso-topo">
+        <span id="progressoTexto">0 de 6 sessões realizadas</span>
+        <span id="progressoPct">0%</span>
+      </div>
+      <div class="barra-fundo">
+        <div class="barra-preenchimento" id="barraFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Grid dos 6 meses -->
+    <div class="grid-meses" id="gridMeses"></div>
+
+    <!-- Painel de detalhes do mês selecionado -->
+    <div class="painel-detalhe" id="painelDetalhe"></div>
+
+  </main>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       — os dados das sessões ficam no array SESSOES abaixo
+       — edite datas, meses e nomes conforme necessário
+  ============================================================ -->
+  <script>
+    // ============================================================
+    // DADOS DAS SESSÕES — edite aqui se as datas mudarem
+    // ============================================================
+    const SESSOES = [
+      { id: 0, mes: 'Abril',    dia: '16', data: new Date(2026, 3, 16), semana: 'Quinta-feira' },
+      { id: 1, mes: 'Maio',     dia: '13', data: new Date(2026, 4, 13), semana: 'Quarta-feira' },
+      { id: 2, mes: 'Junho',    dia: '10', data: new Date(2026, 5, 10), semana: 'Quarta-feira' },
+      { id: 3, mes: 'Julho',    dia: '08', data: new Date(2026, 6,  8), semana: 'Quarta-feira' },
+      { id: 4, mes: 'Agosto',   dia: '12', data: new Date(2026, 7, 12), semana: 'Quarta-feira' },
+      { id: 5, mes: 'Setembro', dia: '10', data: new Date(2026, 8, 10), semana: 'Quarta-feira' },
+    ];
+
+    // ============================================================
+    // ESTADO — armazena status, meta e observações de cada sessão
+    // ============================================================
+    let estado = SESSOES.map(() => ({ status: 'agendada', meta: '', obs: '' }));
+    let selecionado = 0;
+
+    // Data de hoje (troque por `new Date()` em produção)
+    const HOJE = new Date(2026, 2, 31);
+
+    // ============================================================
+    // UTILITÁRIOS
+    // ============================================================
+    function diffDias(data) {
+      const a = new Date(HOJE); a.setHours(0,0,0,0);
+      const b = new Date(data); b.setHours(0,0,0,0);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function proximaSessao() {
+      return SESSOES.find(s => diffDias(s.data) >= 0);
+    }
+
+    function textoBadge(id) {
+      const ns = proximaSessao();
+      const st = estado[id].status;
+      if (st === 'realizada') return '<span class="badge badge-realizada">realizada</span>';
+      if (st === 'cancelada') return '<span class="badge badge-cancelada">cancelada</span>';
+      if (ns && ns.id === id) return '<span class="badge badge-proxima">próxima</span>';
+      return '<span class="badge badge-agendada">agendada</span>';
+    }
+
+    // ============================================================
+    // RENDERIZAÇÃO — card de próxima sessão
+    // ============================================================
+    function renderProxima() {
+      const ns = proximaSessao();
+      if (!ns) {
+        document.getElementById('proximaData').textContent = 'Todas concluídas';
+        document.getElementById('proximaDiaSemana').textContent = '';
+        document.getElementById('diasRestantes').textContent = '—';
+        return;
+      }
+      const diff = diffDias(ns.data);
+      document.getElementById('proximaData').textContent = ns.dia + ' de ' + ns.mes;
+      document.getElementById('proximaDiaSemana').textContent = ns.semana;
+      document.getElementById('diasRestantes').textContent = diff === 0 ? 'hoje' : diff;
+    }
+
+    // ============================================================
+    // RENDERIZAÇÃO — barra de progresso
+    // ============================================================
+    function renderProgresso() {
+      const realizadas = estado.filter(e => e.status === 'realizada').length;
+      const pct = Math.round(realizadas / SESSOES.length * 100);
+      document.getElementById('barraFill').style.width = pct + '%';
+      document.getElementById('progressoTexto').textContent = realizadas + ' de ' + SESSOES.length + ' sessões realizadas';
+      document.getElementById('progressoPct').textContent = pct + '%';
+    }
+
+    // ============================================================
+    // RENDERIZAÇÃO — grid dos meses
+    // ============================================================
+    function renderGrid() {
+      document.getElementById('gridMeses').innerHTML = SESSOES.map(s => {
+        const done = estado[s.id].status === 'realizada';
+        return `
+          <div class="cartao-mes${selecionado === s.id ? ' ativo' : ''}${done ? ' realizado' : ''}"
+               onclick="selecionar(${s.id})">
+            <p class="mes-nome">${s.mes}</p>
+            <p class="mes-dia">${s.dia}</p>
+            <p class="mes-semana">${s.semana.split('-')[0].toLowerCase()}</p>
+            ${textoBadge(s.id)}
+          </div>`;
+      }).join('');
+    }
+
+    // ============================================================
+    // RENDERIZAÇÃO — painel de detalhes
+    // ============================================================
+    function renderDetalhe() {
+      const s = SESSOES[selecionado];
+      const e = estado[selecionado];
+      const diff = diffDias(s.data);
+      const quando = diff > 0 ? `em ${diff} dias` : diff === 0 ? 'hoje' : `há ${Math.abs(diff)} dias`;
+
+      document.getElementById('painelDetalhe').innerHTML = `
+        <div class="detalhe-header">
+          <div>
+            <p class="mes-nome">${s.mes} 2026</p>
+            <p class="data-full">${s.dia} de ${s.mes}</p>
+            <p class="dia-semana">${s.semana} · ${quando}</p>
+          </div>
+          <div>${textoBadge(selecionado)}</div>
+        </div>
+
+        <p class="campo" style="margin-bottom:.5rem">
+          <label>status da sessão</label>
+        </p>
+        <div class="botoes-status">
+          <button class="btn-status${e.status==='agendada'?' ativo-agendada':''}"  onclick="setStatus('agendada')">Agendada</button>
+          <button class="btn-status${e.status==='realizada'?' ativo-realizada':''}" onclick="setStatus('realizada')">Realizada</button>
+          <button class="btn-status${e.status==='cancelada'?' ativo-cancelada':''}" onclick="setStatus('cancelada')">Cancelada</button>
+        </div>
+
+        <div class="campo">
+          <label>horário da sessão</label>
+          <input type="text" id="inputMeta" placeholder="ex: 14h00" value="${e.meta}" />
+        </div>
+
+        <div class="campo">
+          <label>observações</label>
+          <textarea id="inputObs" placeholder="Anotações sobre a sessão...">${e.obs}</textarea>
+        </div>
+
+        <button class="btn-salvar" onclick="salvar()">Salvar</button>
+        <span class="msg-salvo" id="msgSalvo">✓ Salvo</span>
+      `;
+    }
+
+    // ============================================================
+    // AÇÕES
+    // ============================================================
+    function selecionar(id) {
+      selecionado = id;
+      renderGrid();
+      renderDetalhe();
+    }
+
+    function setStatus(status) {
+      estado[selecionado].status = status;
+      renderProxima();
+      renderProgresso();
+      renderGrid();
+      renderDetalhe();
+    }
+
+    function salvar() {
+      estado[selecionado].meta = document.getElementById('inputMeta').value;
+      estado[selecionado].obs  = document.getElementById('inputObs').value;
+      const msg = document.getElementById('msgSalvo');
+      msg.classList.add('visivel');
+      setTimeout(() => msg.classList.remove('visivel'), 2000);
+    }
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    renderProxima();
+    renderProgresso();
+    renderGrid();
+    renderDetalhe();
+  </script>
+
+</body>
+</html>
